@@ -4,6 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Balaji Order Slip</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e8590c">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Balaji Slip">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -422,6 +427,7 @@ document.querySelectorAll("#f input, #f textarea").forEach(el => el.addEventList
 $("clear").onclick = () => { ["name","broker","rate","weight","item","pay","del","ddate","delc","qual"].forEach(id => $(id).value = ""); $("date").value = today(); markChips(); render(); schedule(); $("name").focus(); toast("નવી સ્લિપ તૈયાર. · New slip ready."); };
 render();
 fontsReady().then(() => { render(); schedule(); });
+if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
 }
 </script>
 </body>
