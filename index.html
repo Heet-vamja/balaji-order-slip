@@ -85,7 +85,7 @@ button:disabled{opacity:.6;cursor:wait}
 <div class="wrap">
   <header>
     <h1>ઓર્ડર સ્લિપ<span>Order Slip</span></h1>
-    <p>વિગતો ભરો, PDF ડાઉનલોડ કરો અને WhatsApp માં મોકલો. · Fill the details, download the PDF and send it on WhatsApp.</p>
+    <p>વિગતો ભરો અને PDF WhatsApp પર મોકલો અથવા ડાઉનલોડ કરો. · Fill the details, then send the PDF on WhatsApp or download it.</p>
   </header>
 
   <div class="grid">
@@ -113,7 +113,8 @@ button:disabled{opacity:.6;cursor:wait}
         <div class="toast" id="toast" aria-live="polite"></div>
       </section>
       <div class="btns sendbar">
-        <button type="button" class="wa" id="dl">PDF ડાઉનલોડ કરો<small>Download PDF</small></button>
+        <button type="button" class="wa" id="share">WhatsApp પર મોકલો (PDF)<small>Send PDF on WhatsApp</small></button>
+        <button type="button" class="pdf" id="dl">PDF ડાઉનલોડ કરો<small>Download PDF</small></button>
       </div>
     </div>
   </div>
@@ -409,8 +410,6 @@ async function makePdf(){
   return new File([pdfBlob(jpeg, 1120, memo.H, links)], fileName(), { type: "application/pdf" });
 }
 
-/* Download only. The PDF is built when the button is tapped and saved
-   straight away with a normal file download. */
 function download(file){
   const url = URL.createObjectURL(file);
   const a = document.createElement("a");
@@ -418,14 +417,57 @@ function download(file){
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 120000); // keep it alive long enough for slow download managers
 }
+const errText = e => `PDF ન બની, ફરી પ્રયાસ કરો. · Could not make the PDF. (${(e && (e.name + ": " + e.message)) || e})`;
+const SAVED = "ડાઉનલોડ શરૂ થયું — WhatsApp માં 📎 → Document થી મોકલો. · Download started — attach it in WhatsApp.";
+
+/* The PDF is kept ready in the background, so tapping "send" can open the
+   phone's share menu at once (phones refuse to share if the tap is a few seconds old). */
+const cache = { key: null, file: null, p: null };
+function prepare(){
+  const k = text();
+  if(cache.key === k && (cache.file || cache.p)) return cache.p || Promise.resolve(cache.file);
+  cache.key = k; cache.file = null;
+  const p = makePdf().then(f => { if(cache.key === k){ cache.file = f; cache.p = null; } return f; },
+                           e => { if(cache.key === k) cache.p = null; throw e; });
+  cache.p = p;
+  return p;
+}
+const ready = () => cache.key === text() && cache.file;
+let prepT = 0;
+function schedule(){ clearTimeout(prepT); setShare("idle"); prepT = setTimeout(() => prepare().catch(() => {}), 700); }
+function setShare(st){
+  const L = { idle: ["WhatsApp પર મોકલો (PDF)", "Send PDF on WhatsApp"], making: ["PDF બની રહી છે…", "Making PDF…"], again: ["PDF તૈયાર — ફરી દબાવો", "PDF ready — tap again to send"] }[st];
+  $("share").innerHTML = `${L[0]}<small>${L[1]}</small>`;
+}
+
+function sendNow(pdf){
+  const file = named(pdf);
+  let can = false; try { can = !!(navigator.canShare && navigator.canShare({ files: [file] })); } catch(e){}
+  if(!can){ download(file); toast(SAVED); return; }
+  navigator.share({ files: [file] })                       // called straight inside the tap
+    .then(() => { setShare("idle"); toast("WhatsApp પસંદ કરીને ગ્રાહકને મોકલો. · Pick WhatsApp, then the customer."); })
+    .catch(e => {
+      if(e && e.name === "AbortError"){ setShare("idle"); return; }
+      if(e && e.name === "NotAllowedError"){ setShare("again"); toast("ફરી દબાવો. · Tap again."); return; }
+      download(file); setShare("idle"); toast(SAVED);
+    });
+}
+
+$("share").onclick = () => {
+  const b = $("share"); if(b.disabled) return;
+  if(ready()){ sendNow(cache.file); return; }
+  b.disabled = true; setShare("making");
+  prepare().then(() => { setShare("again"); toast("PDF તૈયાર — મોકલવા ફરી દબાવો. · PDF ready — tap again to send."); })
+    .catch(e => { setShare("idle"); toast(errText(e)); })
+    .finally(() => { b.disabled = false; });
+};
 
 $("dl").onclick = () => {
-  const b = $("dl");
-  if(b.disabled) return;
+  const b = $("dl"); if(b.disabled) return;
+  if(ready()){ download(named(cache.file)); toast(SAVED); return; }
   b.disabled = true; b.innerHTML = "PDF બની રહી છે…<small>Making PDF…</small>";
-  makePdf()
-    .then(f => { download(named(f)); toast("ડાઉનલોડ શરૂ થયું. Downloads માં ન દેખાય તો આ પેજ Chrome માં લિંકથી ખોલો. · Download started. If it is not in Downloads, open this page from its link in Chrome."); })
-    .catch(e => toast(`PDF ન બની, ફરી પ્રયાસ કરો. · Could not make the PDF. (${(e && (e.name + ": " + e.message)) || e})`))
+  prepare().then(f => { download(named(f)); toast(SAVED); })
+    .catch(e => toast(errText(e)))
     .finally(() => { b.disabled = false; b.innerHTML = "PDF ડાઉનલોડ કરો<small>Download PDF</small>"; });
 };
 
@@ -434,12 +476,12 @@ function markChips(){ document.querySelectorAll(".chips").forEach(c => { const v
 document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => {
   const inp = $(b.parentElement.dataset.for);
   inp.value = inp.value.trim() === b.textContent ? "" : b.textContent;
-  markChips(); render();
+  markChips(); render(); schedule();
 }));
-document.querySelectorAll("#f input, #f textarea").forEach(el => el.addEventListener("input", () => { markChips(); render(); }));
-$("clear").onclick = () => { ["name","broker","rate","weight","item","pay","del","ddate","delc","qual"].forEach(id => $(id).value = ""); $("date").value = today(); markChips(); render(); $("name").focus(); toast("નવી સ્લિપ તૈયાર. · New slip ready."); };
+document.querySelectorAll("#f input, #f textarea").forEach(el => el.addEventListener("input", () => { markChips(); render(); schedule(); }));
+$("clear").onclick = () => { ["name","broker","rate","weight","item","pay","del","ddate","delc","qual"].forEach(id => $(id).value = ""); $("date").value = today(); markChips(); render(); schedule(); $("name").focus(); toast("નવી સ્લિપ તૈયાર. · New slip ready."); };
 render();
-fontsReady().then(render);
+fontsReady().then(() => { render(); schedule(); });
 }
 </script>
 </body>
