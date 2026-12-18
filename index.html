@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="gu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Balaji Order Slip</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Vadodara:wght@400;500;600;700&family=Archivo:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a daily business tool for sending deal terms to buyers
+   IDEA the firm's printed order slip, filled in and sent as a PDF on WhatsApp
+   PICTURE the live slip itself, a paper chit on a charcoal band
+   COLOUR charcoal band, warm paper slip, ember orange accent, WhatsApp green for send
+   TYPE Archivo for the firm name + Hind Vadodara for Gujarati and English text
+   LAYOUT laptop: form left, slip right (sticky); phone: form, then slip, sticky send bar */
+:root{color-scheme:light;--bg:#f4f1ec;--panel:#ffffff;--ink:#1b1814;--mute:#6b625a;--line:#ddd5ca;--coal:#1d1a17;--ember:#e8590c;--green:#1f8f4e}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#141210;--panel:#1e1b18;--ink:#f1ebe3;--mute:#a99f94;--line:#3a342e}}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Hind Vadodara","Noto Sans Gujarati",system-ui,sans-serif;overflow-x:clip;margin:0}
+.wrap{max-width:1180px;margin:0 auto;padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+header{margin-bottom:22px}
+h1{font:700 clamp(28px,4vw,40px)/1.1 "Hind Vadodara",system-ui,sans-serif;margin:0}
+h1 span{font:800 .8em/1 Archivo,system-ui,sans-serif;letter-spacing:-.02em;color:var(--mute);margin-left:8px}
+header p{margin:6px 0 0;color:var(--mute)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+.form{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.row{display:grid;grid-template-columns:130px minmax(0,1fr);gap:10px;align-items:center;padding-block:7px;border-bottom:1px dashed var(--line)}
+.row:last-of-type{border-bottom:0}
+.row.top{align-items:start}
+label{font-weight:600;line-height:1.25}
+label small,.lb small{display:block;font-weight:500;font-size:13px;color:var(--mute)}
+input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 11px;width:100%}
+textarea{resize:vertical;min-height:240px;line-height:1.45}
+input:focus,textarea:focus{outline:2px solid var(--ember);outline-offset:1px;border-color:transparent}
+.hint{font-size:13px;color:var(--mute);margin-top:4px}
+textarea.short{min-height:80px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips button{min-height:40px;padding:6px 14px;border-radius:999px;font-size:15px;font-weight:500;flex-direction:row;align-items:center}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button,.lnk{font:600 15px/1.15 "Hind Vadodara",system-ui,sans-serif;min-height:48px;padding:6px 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;flex-direction:column;justify-content:center;align-items:flex-start;text-decoration:none;text-align:left}
+button small,.lnk small{font-weight:500;font-size:13px;opacity:.85}
+button:hover,.lnk:hover{border-color:var(--ink)}
+button:disabled{opacity:.6;cursor:wait}
+.wa{background:var(--green);border-color:var(--green);color:#fff;flex:1 1 100%}
+.wa:hover{background:#18763f;border-color:#18763f}
+.pdf{background:var(--ember);border-color:var(--ember);color:#fff}
+.pdf:hover{background:#c94c08;border-color:#c94c08}
+.stage{position:sticky;top:16px;background:var(--coal);border-radius:16px;padding:clamp(16px,3vw,32px);background-image:radial-gradient(circle at 85% 0%,rgba(232,89,12,.35),transparent 55%)}
+.stage h2{color:#f1ebe3;font:600 15px/1.2 "Hind Vadodara",sans-serif;margin:0 0 12px;opacity:.85}
+/* The slip uses fixed colours so the PDF looks the same in light or dark mode */
+.slip{background:#fff;border-radius:6px;overflow:hidden;line-height:0}
+.slip canvas{display:block;width:100%;height:auto}
+.slip .bar{height:7px;background:#e8590c}
+.slip .in{padding:18px 22px 20px}
+.firm{font:800 23px/1.1 Archivo,sans-serif;margin:2px 0 8px;color:#1b1814}
+.meta{font-size:14px;line-height:1.6;padding-bottom:10px;border-bottom:2px solid #1b1814;margin-bottom:8px}
+.meta b{font-weight:600}
+.slip table{width:100%;border-collapse:collapse;font-size:15px}
+.slip td{padding:6px 0;border-bottom:1px dotted #d6cab8;vertical-align:top}
+.slip td.k{width:42%;padding-right:10px;font-weight:600;line-height:1.2}
+.slip td.k small{display:block;font-weight:500;font-size:12px;color:#7a6e60}
+.slip td.v{overflow-wrap:anywhere;white-space:pre-line}
+.slip td.v.empty{color:#b3a898}
+.note{margin-top:12px;font-size:14px;line-height:1.5}
+.note h3{font-size:14px;font-weight:700;margin:0 0 3px}
+.note p{margin:0 0 3px;padding-left:2.1em;text-indent:-2.1em}
+.note p b{font-weight:700;display:inline-block;min-width:2.1em;text-indent:0}
+.note p.hl{background:#fff4c7;color:#a11d2b;font-weight:600;border-radius:4px;padding:4px 6px 4px calc(2.1em + 6px);margin:4px -6px}
+.note .gap{height:8px}
+.cta{margin-top:14px;background:#e8590c;color:#fff;border-radius:8px;padding:12px 14px;text-align:center}
+.cta .ok{font-size:17px;font-weight:700;line-height:1.35}
+.cta .ok span{display:inline-block;background:#fff;color:#e8590c;border-radius:5px;padding:0 7px;margin:0 2px;font-family:Archivo,sans-serif;font-weight:800}
+.cta .ch{font-size:14px;line-height:1.4;margin-top:6px;opacity:.95}
+.cta .ph{font-weight:700;font-size:15px;line-height:1.2;margin-top:10px;letter-spacing:.01em;display:inline-block;color:#fff;text-decoration:underline;text-underline-offset:3px}
+.slip a{text-decoration:none}
+.btn-ok{display:inline-block;margin-top:9px;background:#fff;color:#c94c08;font-weight:700;font-size:15px;line-height:1.2;border-radius:999px;padding:8px 16px}
+.pill{display:inline-block;margin:5px 0 2px;background:#1f8f4e;color:#fff;font-weight:600;font-size:13px;line-height:1.2;border-radius:999px;padding:5px 12px;text-indent:0}
+.pill i{font-style:normal;display:inline-block;width:16px;height:16px;line-height:16px;text-align:center;border-radius:50%;background:#fff;color:#1f8f4e;font-size:11px;font-weight:800;margin-right:6px;vertical-align:-2px}
+.toast{color:#f1ebe3;font-size:14px;margin-top:10px;min-height:20px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stage{position:static}.row{grid-template-columns:104px minmax(0,1fr)}.sendbar{position:sticky;bottom:0;background:var(--bg);padding-block:10px calc(10px + env(safe-area-inset-bottom,0px));z-index:2;margin-top:12px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ઓર્ડર સ્લિપ<span>Order Slip</span></h1>
+    <p>વિગતો ભરો, PDF ડાઉનલોડ કરો અને WhatsApp માં મોકલો. · Fill the details, download the PDF and send it on WhatsApp.</p>
+  </header>
+
+  <div class="grid">
+    <form class="form" id="f" autocomplete="off">
+      <div class="row"><label for="date">તારીખ<small>Date</small></label><input id="date" type="date"></div>
+      <div class="row"><label for="name">નામ<small>Name</small></label><input id="name" placeholder="Customer name"></div>
+      <div class="row"><label for="broker">બ્રોકર<small>Broker</small></label><input id="broker" placeholder="Broker name"></div>
+      <div class="row"><label for="rate">ભાવ<small>Rate</small></label><input id="rate" placeholder="₹6,200/ton + GST"></div>
+      <div class="row"><label for="weight">વજન<small>Weight</small></label><input id="weight" placeholder="25 ton"></div>
+      <div class="row top"><label for="item">માલ<small>Material</small></label><div><input id="item" placeholder="પસંદ કરો / Select"><div class="chips" data-for="item"><button type="button">લૂઝ / Loose</button><button type="button">બેગ પેકિંગ / Bag packing</button></div></div></div>
+      <div class="row"><label for="pay">પેમેન્ટ<small>Payment</small></label><input id="pay" list="pays" placeholder="Advance / 7 days"><datalist id="pays"><option value="100% Advance / 100% એડવાન્સ"><option value="On delivery / માલ પહોંચ્યે"><option value="7 days / 7 દિવસ"><option value="15 days / 15 દિવસ"></datalist></div>
+      <div class="row"><label for="del">ડીલેવરી<small>Delivery</small></label><input id="del" placeholder="3 days"></div>
+      <div class="row"><label for="ddate">ડીલેવરી તારીખ<small>Delivery date</small></label><input id="ddate" placeholder="5 ડિસેમ્બર / 5 Dec"></div>
+      <div class="row top"><label for="delc">ડીલેવરી કંડિશન<small>Delivery condition</small></label><textarea id="delc" class="short" placeholder="ડીલેવરીની શરતો લખો / Write delivery terms"></textarea></div>
+      <div class="row top"><label for="qual">કોલેટી<small>Quality</small></label><div><input id="qual" placeholder="પસંદ કરો / Select"><div class="chips" data-for="qual"><button type="button">પ્યોર સીંગ / Pure groundnut</button><button type="button">પ્યોર કપાસ / Pure cotton</button></div></div></div>
+      <div class="btns">
+        <button type="button" id="clear">નવી સ્લિપ<small>New slip</small></button>
+      </div>
+    </form>
+
+    <div>
+      <section class="stage">
+        <h2>PDF માં આ જશે · This goes in the PDF</h2>
+        <div class="slip" id="slip"></div>
+        <div class="toast" id="toast" aria-live="polite"></div>
+      </section>
+      <div class="btns sendbar">
+        <button type="button" class="wa" id="dl">PDF ડાઉનલોડ કરો<small>Download PDF</small></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const FIRM = "Balaji Agri fuel Industries";
+const HEAD = [["GST","GST","24ADOPV5887H1ZP"],["એકાઉન્ટ","A/c No.","274020110000486"],["IFSC","IFSC","BKID0002740 (BOI) Amreli"],["સંપર્ક","Contact","9377566640"]];
+const DEFAULT_NOTE = "(1) 125 કિલો સુધીના કાંટા ફરકની ડેબિટ નોટ સ્વીકારવામાં નહિ આવે.\n(2) ગાડી ડીલેવરી સ્થળ પર પહોંચ્યા પછી 24 કલાકમાં ખાલી કરવાની રહેશે, 24 કલાક પછી ગાડીનું પડતર ભાડું આપવાનું રહેશે.\n(3) ગાડી ખાલી થઈ ગયા પછી 24 કલાકની અંદર માલમાં કોઈ પણ જાતની ફરિયાદ હોય તો જાણ કરી દેવી.\n!(4) પેમેન્ટ કરો ત્યારે તેનો સ્ક્રીનશોટ વોટ્સએપ (9377566640) પર મોકલવો ફરજિયાત છે.\n\n(1) No debit note will be accepted for a weighbridge difference of up to 125 kg.\n(2) The vehicle must be unloaded within 24 hours of reaching the delivery site; after 24 hours, vehicle detention rent (padatar bhadu) is payable.\n(3) Any complaint about the material must be reported within 24 hours of unloading.\n!(4) After making payment, sending its screenshot on WhatsApp (9377566640) is mandatory.";
+const WA_NO = "919377566640";
+const waLink = t => `https://wa.me/${WA_NO}` + (t ? `?text=${encodeURIComponent(t)}` : "");
+const who = () => [val("name"), val("date")].filter(Boolean).join(" · ");
+const LINKS = {
+  ok: () => waLink(`OK ✅ ઓર્ડર કન્ફર્મ\n${who()}`),
+  ss: () => waLink(`પેમેન્ટ સ્ક્રીનશોટ 📸\n${who()}`),
+  chat: () => waLink("")
+};
+const PILL = { g: "સ્ક્રીનશોટ મોકલવા અહીં ક્લિક કરો", e: "Tap to send screenshot" };
+const CTA = {
+  okG: "ઓર્ડર કન્ફર્મ કરવા માટે OK લખીને જવાબ આપો",
+  chG: "કોઈ ફેરફાર કરવો હોય તો અમને મેસેજ કરો",
+  ph: "WhatsApp / Phone: 9377566640",
+  btn: "OK મોકલવા અહીં ક્લિક કરો"
+};
+const FIELDS = [["date","તારીખ","Date"],["name","નામ","Name"],["broker","બ્રોકર","Broker"],["rate","ભાવ","Rate"],["weight","વજન","Weight"],["item","માલ","Material"],["pay","પેમેન્ટ","Payment"],["del","ડીલેવરી","Delivery"],["ddate","ડીલેવરી તારીખ","Delivery date"],["delc","ડીલેવરી કંડિશન","Delivery condition"],["qual","કોલેટી","Quality"]];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmtDate = v => { if(!v) return ""; const [y,m,d] = v.split("-"); return `${d}-${m}-${y}`; };
+const val = id => id === "date" ? fmtDate($(id).value) : $(id).value.trim();
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+
+function text(){
+  const lines = [`*${FIRM}*`, ...HEAD.map(([g,e,v]) => `${e}: ${v}`), ""];
+  FIELDS.forEach(([id,g,e]) => lines.push(`${g} / ${e}: ${val(id)}`));
+  lines.push("", `*નોંધ / Note:*`, DEFAULT_NOTE.split("\n").map(l => l.startsWith("!") ? `*${l.slice(1)}*` : l.replace(/^\((\d+)\)/, "*($1)*")).join("\n"));
+  lines.push("", `✅ *${CTA.okG}*`, `${CTA.btn}: ${LINKS.ok()}`, `✏️ ${CTA.chG}`, CTA.ph);
+  return lines.join("\n");
+}
+
+let rq = 0;
+function render(){
+  cancelAnimationFrame(rq);
+  rq = requestAnimationFrame(() => {
+    let cv = $("slip").querySelector("canvas");
+    if(!cv){ cv = document.createElement("canvas"); $("slip").appendChild(cv); }
+    const memo = {}, m = document.createElement("canvas"); m.width = 1120; m.height = 10;
+    drawSlip(m.getContext("2d"), memo); drawSlip(m.getContext("2d"), memo);
+    cv.width = 1120; cv.height = memo.H; drawSlip(cv.getContext("2d"), memo);
+  });
+}
+
+function toast(m){ $("toast").textContent = m; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 4000); }
+
+function fileName(){
+  const n = val("name").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"") || "Customer";
+  const t = new Date(), z = x => String(x).padStart(2,"0");
+  const stamp = `${z(t.getDate())}-${z(t.getMonth()+1)}-${t.getFullYear()}_${z(t.getHours())}-${z(t.getMinutes())}-${z(t.getSeconds())}`;
+  return `Balaji-Order_${n}_${stamp}.pdf`;
+}
+// fresh name with the current time on every send or download
+const named = f => new File([f], fileName(), { type: "application/pdf" });
+
+const FG = '"Hind Vadodara","Noto Sans Gujarati","Gujarati Sangam MN","Gujarati MT","Shruti",sans-serif';
+const FD = 'Archivo,"Helvetica Neue",Arial,sans-serif';
+
+async function fontsReady(){
+  if(!document.fonts || !document.fonts.load) return;
+  const l = ["400","600","700"].map(w => document.fonts.load(`${w} 30px "Hind Vadodara"`, "ગુજરાતી"));
+  l.push(document.fonts.load('800 46px Archivo', "Balaji"));
+  await Promise.race([Promise.all(l.map(p => p.catch(() => {}))), new Promise(r => setTimeout(r, 3000))]);
+}
+
+function rr(c, x, y, w, h, r){
+  c.beginPath(); c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+  c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h); c.lineTo(x + r, y + h);
+  c.quadraticCurveTo(x, y + h, x, y + h - r); c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+}
+
+function wrap(c, t, max){
+  const out = []; let line = "";
+  String(t).split(/\n/).forEach(par => {
+    line = "";
+    par.split(/\s+/).filter(Boolean).forEach(w => {
+      const test = line ? line + " " + w : w;
+      if(c.measureText(test).width <= max){ line = test; return; }
+      if(line) out.push(line);
+      line = "";
+      if(c.measureText(w).width <= max){ line = w; return; }
+      Array.from(w).forEach(ch => { if(c.measureText(line + ch).width > max && line){ out.push(line); line = ch; } else line += ch; });
+    });
+    out.push(line);
+  });
+  return out.length ? out : [""];
+}
+
+/* Draws the slip at 1120px wide. Runs twice: once to measure, once to draw.
+   Brand: deep agri green header, ember orange accents, white paper. */
+const C = { green: "#0f3b2c", green2: "#2f6b52", tint: "#eaf3ee", ember: "#e8590c", emberD: "#c2410c", peach: "#fff1e6", ink: "#1b1814", mute: "#6f7a73", line: "#dfe6e1", paper: "#ffffff" };
+function drawSlip(c, memo){
+  const W = 1120, P = 52, links = [];
+  const f = (w, sz, fam) => { c.font = `${w} ${sz}px ${fam || FG}`; };
+  const hr = (y, x1 = P, x2 = W - P) => { c.fillStyle = C.line; c.fillRect(x1, y, x2 - x1, 2); };
+  c.textBaseline = "top"; c.textAlign = "left";
+  c.fillStyle = C.paper; c.fillRect(0, 0, W, memo.H || 8000);
+
+  // ---- header band
+  const hh = memo.hh || 260;
+  c.fillStyle = C.green; c.fillRect(0, 0, W, hh);
+  c.save(); c.globalAlpha = 0.07; c.fillStyle = "#fff";            // faint diagonal texture
+  for(let x = -hh; x < W; x += 34){ c.beginPath(); c.moveTo(x, hh); c.lineTo(x + hh, 0); c.lineTo(x + hh + 12, 0); c.lineTo(x + 12, hh); c.fill(); }
+  c.restore();
+  // mark: ember disc with a leaf-flame
+  const lx = P + 48, ly = 44 + 48;
+  c.fillStyle = C.ember; c.beginPath(); c.arc(lx, ly, 48, 0, Math.PI * 2); c.fill();
+  c.fillStyle = "#fff"; c.beginPath(); c.moveTo(lx, ly - 30);
+  c.quadraticCurveTo(lx + 30, ly - 4, lx + 4, ly + 30); c.quadraticCurveTo(lx - 30, ly + 8, lx, ly - 30); c.fill();
+  c.strokeStyle = C.ember; c.lineWidth = 4; c.beginPath(); c.moveTo(lx - 2, ly + 22); c.quadraticCurveTo(lx + 2, ly, lx + 6, ly - 16); c.stroke();
+  // firm name + GST
+  const nx = P + 96 + 26, rightW = 250, nmax = W - nx - P - rightW;
+  let y = 40;
+  f(800, 50, FD); c.fillStyle = "#fff";
+  wrap(c, FIRM, nmax).forEach(t => { c.fillText(t, nx, y); y += 58; });
+  y += 6; f(500, 25); c.fillStyle = "#cfe3d7"; c.fillText("GST: " + HEAD[0][2], nx, y); y += 36;
+  const leftBottom = y;
+  // right: title pill + date
+  c.textAlign = "right"; let ry = 44;
+  f(700, 28); const tt = "ઓર્ડર સ્લિપ", tw = c.measureText(tt).width + 40;
+  c.fillStyle = "#fff"; rr(c, W - P - tw, ry, tw, 54, 27); c.fill();
+  c.fillStyle = C.green; c.fillText(tt, W - P - 20, ry + 9); ry += 66;
+  f(800, 20, FD); c.fillStyle = "#9fd0b4"; c.fillText("ORDER SLIP", W - P, ry); ry += 36;
+  f(500, 22); c.fillStyle = "#cfe3d7"; c.fillText("તારીખ / Date", W - P, ry); ry += 30;
+  f(700, 32); c.fillStyle = "#fff"; c.fillText(val("date") || "—", W - P, ry); ry += 44;
+  c.textAlign = "left";
+  memo.hh = Math.max(leftBottom, ry) + 26;
+  y = hh;
+  c.fillStyle = C.ember; c.fillRect(0, y, W, 10); y += 10;
+
+  // ---- bank & contact strip
+  const sh = memo.sh || 120, cols = [[HEAD[1], 0.30], [HEAD[2], 0.42], [HEAD[3], 0.28]];
+  c.fillStyle = C.tint; c.fillRect(0, y, W, sh);
+  let cx0 = P, sb = 0;
+  cols.forEach(([[g, e, v], frac], i) => {
+    const cw = (W - 2*P) * frac;
+    if(i){ c.fillStyle = "#cfe0d6"; c.fillRect(cx0 - 18, y + 24, 2, sh - 48); }
+    f(600, 22); c.fillStyle = C.green2; c.fillText(g === e ? e : `${g} · ${e}`, cx0, y + 26);
+    f(700, 28); c.fillStyle = C.ink;
+    const ls = wrap(c, v, cw - 30); ls.forEach((t, j) => c.fillText(t, cx0, y + 60 + j * 36));
+    sb = Math.max(sb, 60 + ls.length * 36 + 24);
+    cx0 += cw;
+  });
+  memo.sh = Math.max(110, sb);
+  y += sh + 34;
+
+  // ---- fields
+  const label = (g, e, x, yy) => {
+    f(600, 24); c.fillStyle = C.green2; c.fillText(g, x, yy);
+    const gw = c.measureText(g).width; f(400, 21); c.fillStyle = C.mute; c.fillText("  ·  " + e, x + gw, yy + 2);
+  };
+  const cell = (id, g, e, x, yy, w, size, color, weight) => {
+    label(g, e, x, yy);
+    const v = val(id); f(weight || 600, size); c.fillStyle = v ? (color || C.ink) : "#b9c2bc";
+    const lh = Math.round(size * 1.32), ls = v ? wrap(c, v, w) : ["—"];
+    ls.forEach((t, i) => c.fillText(t, x, yy + 38 + i * lh));
+    return 38 + ls.length * lh;
+  };
+  const F = Object.fromEntries(FIELDS.map(([id, g, e]) => [id, [g, e]]));
+  const gap = 40, half = (W - 2*P - gap) / 2;
+  const pair = (a, b, yy, size, color, weight, x0 = P, w = half) => {
+    const h1 = cell(a, ...F[a], x0, yy, w, size, color, weight);
+    const h2 = b ? cell(b, ...F[b], x0 + w + gap, yy, w, size, color, weight) : 0;
+    return Math.max(h1, h2);
+  };
+  // customer + broker
+  y += pair("name", "broker", y, 38, C.ink, 700) + 26; hr(y); y += 28;
+  // rate + weight, highlighted
+  const bh = memo.bh || 150;
+  c.fillStyle = C.peach; rr(c, P - 8, y, W - 2*P + 16, bh, 18); c.fill();
+  c.fillStyle = C.ember; rr(c, P - 8, y, 10, bh, 5); c.fill();
+  memo.bh = pair("rate", "weight", y + 26, 44, C.emberD, 800, P + 26, half - 26) + 52;
+  y += bh + 30;
+  // remaining details, two per row
+  [["item", "qual"], ["pay", "del"], ["ddate", "delc"]].forEach(([a, b], i) => {
+    y += pair(a, b, y, 31) + 24; hr(y); y += 26;
+  });
+
+  // ---- note
+  y += 8;
+  c.fillStyle = C.green; rr(c, P, y + 2, 8, 34, 4); c.fill();
+  f(700, 30); c.fillStyle = C.green; c.fillText("નોંધ / Note", P + 22, y); y += 54;
+  const NW = 62;
+  DEFAULT_NOTE.split("\n").forEach(raw => {
+    if(!raw.trim()){ y += 20; return; }
+    let l = raw; const hl = l.startsWith("!"); if(hl) l = l.slice(1);
+    const m = l.match(/^(\(\d+\))\s*(.*)$/); const num = m ? m[1] : "", body = m ? m[2] : l;
+    f(hl ? 600 : 400, 27);
+    const ls = wrap(c, body, W - 2*P - NW - (hl ? 12 : 0)), pad = hl ? 12 : 0;
+    if(hl){ c.fillStyle = "#fff4c7"; rr(c, P - 12, y, W - 2*P + 24, ls.length * 41 + pad*2, 10); c.fill(); }
+    const col = hl ? "#a11d2b" : C.ink;
+    f(700, 27); c.fillStyle = hl ? col : C.green2; c.fillText(num, P, y + pad);
+    f(hl ? 600 : 400, 27); c.fillStyle = col;
+    ls.forEach((t, i) => c.fillText(t, P + NW, y + pad + i * 41));
+    y += ls.length * 41 + pad*2 + (hl ? 14 : 8);
+  });
+
+  // ---- confirm band, edge to edge
+  y += 34; const top = y, cx = W / 2, bw = W - 2*P;
+  if(memo.ctaH){ c.fillStyle = C.ember; c.fillRect(0, top, W, memo.ctaH); }
+  y += 40;
+  f(700, 36); const sp = c.measureText(" ").width;
+  const okW = (() => { f(800, 34, FD); const w = c.measureText("OK").width + 26; f(700, 36); return w; })();
+  const toks = CTA.okG.split(" ").map(t => ({ t, w: t === "OK" ? okW : c.measureText(t).width }));
+  const rows = []; let row = [], rw = 0;
+  toks.forEach(k => { const add = (row.length ? sp : 0) + k.w; if(rw + add > bw - 40 && row.length){ rows.push([row, rw]); row = [k]; rw = k.w; } else { row.push(k); rw += add; } });
+  rows.push([row, rw]);
+  rows.forEach(([r, w]) => {
+    let x = cx - w / 2;
+    r.forEach((k, i) => {
+      if(i) x += sp;
+      if(k.t === "OK"){
+        c.fillStyle = "#fff"; rr(c, x, y + 1, k.w, 48, 9); c.fill();
+        f(800, 34, FD); c.fillStyle = C.ember; c.textAlign = "center"; c.fillText("OK", x + k.w / 2, y + 7); c.textAlign = "left"; f(700, 36);
+      } else { c.fillStyle = "#fff"; c.fillText(k.t, x, y); }
+      x += k.w;
+    });
+    y += 56;
+  });
+  y += 4; f(400, 28); c.fillStyle = "#ffe8d9"; c.textAlign = "center";
+  wrap(c, CTA.chG, bw - 40).forEach(t => { c.fillText(t, cx, y); y += 40; });
+  y += 18; f(700, 31); const bt = CTA.btn + "  →", btw = c.measureText(bt).width + 76, bth = 66;
+  c.fillStyle = "rgba(0,0,0,.18)"; rr(c, cx - btw / 2, y + 5, btw, bth, 33); c.fill();
+  c.fillStyle = "#fff"; rr(c, cx - btw / 2, y, btw, bth, 33); c.fill();
+  c.fillStyle = C.emberD; c.fillText(bt, cx, y + 14);
+  links.push({ x: cx - btw / 2, y, w: btw, h: bth, url: LINKS.ok() });
+  y += bth + 26;
+  f(700, 30); c.fillStyle = "#fff"; c.fillText(CTA.ph, cx, y);
+  const pw = c.measureText(CTA.ph).width; c.fillRect(cx - pw / 2, y + 40, pw, 2);
+  links.push({ x: cx - pw / 2 - 10, y: y - 8, w: pw + 20, h: 58, url: LINKS.chat() });
+  c.textAlign = "left";
+  y += 50 + 36;
+  memo.ctaH = y - top;
+  c.fillStyle = C.green; c.fillRect(0, y, W, 16); y += 16;
+  memo.H = Math.ceil(y);
+  return links;
+}
+
+function pdfBlob(jpeg, wPx, hPx, links){
+  const Wpt = 420, Hpt = +(Wpt * hPx / wPx).toFixed(2), k = Wpt / wPx;
+  const enc = s => { const a = new Uint8Array(s.length); for(let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i) & 255; return a; };
+  const pdfStr = s => "(" + String(s).replace(/[\\()]/g, "\\$&") + ")";
+  const n = v => (+v).toFixed(2);
+  const annIds = links.map((_, i) => 6 + i);
+  const objs = [
+    "<< /Type /Catalog /Pages 2 0 R >>",
+    "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+    `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${Wpt} ${Hpt}] /Resources << /XObject << /Im0 5 0 R >> >> /Contents 4 0 R` + (annIds.length ? ` /Annots [${annIds.map(i => i + " 0 R").join(" ")}]` : "") + " >>",
+    null, null,
+    ...links.map(L => `<< /Type /Annot /Subtype /Link /Rect [${n(L.x*k)} ${n(Hpt - (L.y + L.h)*k)} ${n((L.x + L.w)*k)} ${n(Hpt - L.y*k)}] /Border [0 0 0] /F 4 /A << /Type /Action /S /URI /URI ${pdfStr(L.url)} >> >>`)
+  ];
+  const content = `q ${Wpt} 0 0 ${Hpt} 0 0 cm /Im0 Do Q`;
+  const parts = []; let off = 0; const offs = [];
+  const push = b => { parts.push(b); off += b.length; };
+  push(enc("%PDF-1.4\n")); push(new Uint8Array([37, 226, 227, 207, 211, 10]));
+  objs.forEach((o, i) => {
+    const id = i + 1; offs[id] = off;
+    if(id === 4){ push(enc(`4 0 obj\n<< /Length ${content.length} >>\nstream\n${content}\nendstream\nendobj\n`)); return; }
+    if(id === 5){
+      push(enc(`5 0 obj\n<< /Type /XObject /Subtype /Image /Width ${wPx} /Height ${hPx} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpeg.length} >>\nstream\n`));
+      push(jpeg); push(enc("\nendstream\nendobj\n")); return;
+    }
+    push(enc(`${id} 0 obj\n${o}\nendobj\n`));
+  });
+  const xref = off, count = objs.length + 1;
+  let x = `xref\n0 ${count}\n0000000000 65535 f \n`;
+  for(let i = 1; i < count; i++) x += String(offs[i]).padStart(10, "0") + " 00000 n \n";
+  x += `trailer\n<< /Size ${count} /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+  push(enc(x));
+  return new Blob(parts, { type: "application/pdf" });
+}
+
+async function makePdf(){
+  await fontsReady();
+  const memo = {};
+  const m = document.createElement("canvas"); m.width = 1120; m.height = 10;
+  drawSlip(m.getContext("2d"), memo); drawSlip(m.getContext("2d"), memo); // measure
+  const cv = document.createElement("canvas"); cv.width = 1120; cv.height = memo.H;
+  const links = drawSlip(cv.getContext("2d"), memo); // draw
+  const url = cv.toDataURL("image/jpeg", 0.9);
+  if(!url.startsWith("data:image/jpeg")) throw new Error("canvas");
+  const bin = atob(url.split(",")[1]); const jpeg = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) jpeg[i] = bin.charCodeAt(i);
+  cv.width = cv.height = 0; // free memory on phones
+  return new File([pdfBlob(jpeg, 1120, memo.H, links)], fileName(), { type: "application/pdf" });
+}
+
+/* Download only. The PDF is built when the button is tapped and saved
+   straight away with a normal file download. */
+function download(file){
+  const url = URL.createObjectURL(file);
+  const a = document.createElement("a");
+  a.href = url; a.download = file.name; a.rel = "noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000); // keep it alive long enough for slow download managers
+}
+
+$("dl").onclick = () => {
+  const b = $("dl");
+  if(b.disabled) return;
+  b.disabled = true; b.innerHTML = "PDF બની રહી છે…<small>Making PDF…</small>";
+  makePdf()
+    .then(f => { download(named(f)); toast("ડાઉનલોડ શરૂ થયું. Downloads માં ન દેખાય તો આ પેજ Chrome માં લિંકથી ખોલો. · Download started. If it is not in Downloads, open this page from its link in Chrome."); })
+    .catch(e => toast(`PDF ન બની, ફરી પ્રયાસ કરો. · Could not make the PDF. (${(e && (e.name + ": " + e.message)) || e})`))
+    .finally(() => { b.disabled = false; b.innerHTML = "PDF ડાઉનલોડ કરો<small>Download PDF</small>"; });
+};
+
+$("date").value = today();
+function markChips(){ document.querySelectorAll(".chips").forEach(c => { const v = $(c.dataset.for).value.trim(); c.querySelectorAll("button").forEach(b => b.classList.toggle("on", b.textContent === v)); }); }
+document.querySelectorAll(".chips button").forEach(b => b.addEventListener("click", () => {
+  const inp = $(b.parentElement.dataset.for);
+  inp.value = inp.value.trim() === b.textContent ? "" : b.textContent;
+  markChips(); render();
+}));
+document.querySelectorAll("#f input, #f textarea").forEach(el => el.addEventListener("input", () => { markChips(); render(); }));
+$("clear").onclick = () => { ["name","broker","rate","weight","item","pay","del","ddate","delc","qual"].forEach(id => $(id).value = ""); $("date").value = today(); markChips(); render(); $("name").focus(); toast("નવી સ્લિપ તૈયાર. · New slip ready."); };
+render();
+fontsReady().then(render);
+}
+</script>
+</body>
+</html>
