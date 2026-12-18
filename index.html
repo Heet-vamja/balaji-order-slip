@@ -49,7 +49,7 @@ button:disabled{opacity:.6;cursor:wait}
 .stage{position:sticky;top:16px;background:var(--coal);border-radius:16px;padding:clamp(16px,3vw,32px);background-image:radial-gradient(circle at 85% 0%,rgba(232,89,12,.35),transparent 55%)}
 .stage h2{color:#f1ebe3;font:600 15px/1.2 "Hind Vadodara",sans-serif;margin:0 0 12px;opacity:.85}
 /* The slip uses fixed colours so the PDF looks the same in light or dark mode */
-.slip{background:#fff;border-radius:6px;overflow:hidden;line-height:0}
+.slip{background:#fffaf2;border-radius:6px;overflow:hidden;line-height:0}
 .slip canvas{display:block;width:100%;height:auto}
 .slip .bar{height:7px;background:#e8590c}
 .slip .in{padding:18px 22px 20px}
@@ -211,152 +211,92 @@ function wrap(c, t, max){
   return out.length ? out : [""];
 }
 
-/* Draws the slip at 1120px wide. Runs twice: once to measure, once to draw.
-   Brand: deep agri green header, ember orange accents, white paper. */
-const C = { green: "#0f3b2c", green2: "#2f6b52", tint: "#eaf3ee", ember: "#e8590c", emberD: "#c2410c", peach: "#fff1e6", ink: "#1b1814", mute: "#6f7a73", line: "#dfe6e1", paper: "#ffffff" };
+/* Draws the slip at 1120px wide. Runs twice: once to measure, once to draw. */
 function drawSlip(c, memo){
-  const W = 1120, P = 52, links = [];
+  const W = 1120, P = 44, links = [];
   const f = (w, sz, fam) => { c.font = `${w} ${sz}px ${fam || FG}`; };
-  const hr = (y, x1 = P, x2 = W - P) => { c.fillStyle = C.line; c.fillRect(x1, y, x2 - x1, 2); };
   c.textBaseline = "top"; c.textAlign = "left";
-  c.fillStyle = C.paper; c.fillRect(0, 0, W, memo.H || 8000);
-
-  // ---- header band
-  const hh = memo.hh || 260;
-  c.fillStyle = C.green; c.fillRect(0, 0, W, hh);
-  c.save(); c.globalAlpha = 0.07; c.fillStyle = "#fff";            // faint diagonal texture
-  for(let x = -hh; x < W; x += 34){ c.beginPath(); c.moveTo(x, hh); c.lineTo(x + hh, 0); c.lineTo(x + hh + 12, 0); c.lineTo(x + 12, hh); c.fill(); }
-  c.restore();
-  // mark: ember disc with a leaf-flame
-  const lx = P + 48, ly = 44 + 48;
-  c.fillStyle = C.ember; c.beginPath(); c.arc(lx, ly, 48, 0, Math.PI * 2); c.fill();
-  c.fillStyle = "#fff"; c.beginPath(); c.moveTo(lx, ly - 30);
-  c.quadraticCurveTo(lx + 30, ly - 4, lx + 4, ly + 30); c.quadraticCurveTo(lx - 30, ly + 8, lx, ly - 30); c.fill();
-  c.strokeStyle = C.ember; c.lineWidth = 4; c.beginPath(); c.moveTo(lx - 2, ly + 22); c.quadraticCurveTo(lx + 2, ly, lx + 6, ly - 16); c.stroke();
-  // firm name + GST
-  const nx = P + 96 + 26, rightW = 250, nmax = W - nx - P - rightW;
-  let y = 40;
-  f(800, 50, FD); c.fillStyle = "#fff";
-  wrap(c, FIRM, nmax).forEach(t => { c.fillText(t, nx, y); y += 58; });
-  y += 6; f(500, 25); c.fillStyle = "#cfe3d7"; c.fillText("GST: " + HEAD[0][2], nx, y); y += 36;
-  const leftBottom = y;
-  // right: title pill + date
-  c.textAlign = "right"; let ry = 44;
-  f(700, 28); const tt = "ઓર્ડર સ્લિપ", tw = c.measureText(tt).width + 40;
-  c.fillStyle = "#fff"; rr(c, W - P - tw, ry, tw, 54, 27); c.fill();
-  c.fillStyle = C.green; c.fillText(tt, W - P - 20, ry + 9); ry += 66;
-  f(800, 20, FD); c.fillStyle = "#9fd0b4"; c.fillText("ORDER SLIP", W - P, ry); ry += 36;
-  f(500, 22); c.fillStyle = "#cfe3d7"; c.fillText("તારીખ / Date", W - P, ry); ry += 30;
-  f(700, 32); c.fillStyle = "#fff"; c.fillText(val("date") || "—", W - P, ry); ry += 44;
-  c.textAlign = "left";
-  memo.hh = Math.max(leftBottom, ry) + 26;
-  y = hh;
-  c.fillStyle = C.ember; c.fillRect(0, y, W, 10); y += 10;
-
-  // ---- bank & contact strip
-  const sh = memo.sh || 120, cols = [[HEAD[1], 0.30], [HEAD[2], 0.42], [HEAD[3], 0.28]];
-  c.fillStyle = C.tint; c.fillRect(0, y, W, sh);
-  let cx0 = P, sb = 0;
-  cols.forEach(([[g, e, v], frac], i) => {
-    const cw = (W - 2*P) * frac;
-    if(i){ c.fillStyle = "#cfe0d6"; c.fillRect(cx0 - 18, y + 24, 2, sh - 48); }
-    f(600, 22); c.fillStyle = C.green2; c.fillText(g === e ? e : `${g} · ${e}`, cx0, y + 26);
-    f(700, 28); c.fillStyle = C.ink;
-    const ls = wrap(c, v, cw - 30); ls.forEach((t, j) => c.fillText(t, cx0, y + 60 + j * 36));
-    sb = Math.max(sb, 60 + ls.length * 36 + 24);
-    cx0 += cw;
+  c.fillStyle = "#fffaf2"; c.fillRect(0, 0, W, memo.H || 6000);
+  c.fillStyle = "#e8590c"; c.fillRect(0, 0, W, 14);
+  let y = 50;
+  c.fillStyle = "#1b1814"; f(800, 46, FD); c.fillText(FIRM, P, y); y += 66;
+  HEAD.forEach(([g, e, v]) => {
+    const lab = (g === e ? e : g + " / " + e) + ": ";
+    f(700, 28); c.fillStyle = "#1b1814"; c.fillText(lab, P, y);
+    const lw = c.measureText(lab).width; f(400, 28); c.fillText(v, P + lw, y); y += 44;
   });
-  memo.sh = Math.max(110, sb);
-  y += sh + 34;
+  y += 10; c.fillRect(P, y, W - 2*P, 4); y += 8;
 
-  // ---- fields
-  const label = (g, e, x, yy) => {
-    f(600, 24); c.fillStyle = C.green2; c.fillText(g, x, yy);
-    const gw = c.measureText(g).width; f(400, 21); c.fillStyle = C.mute; c.fillText("  ·  " + e, x + gw, yy + 2);
-  };
-  const cell = (id, g, e, x, yy, w, size, color, weight) => {
-    label(g, e, x, yy);
-    const v = val(id); f(weight || 600, size); c.fillStyle = v ? (color || C.ink) : "#b9c2bc";
-    const lh = Math.round(size * 1.32), ls = v ? wrap(c, v, w) : ["—"];
-    ls.forEach((t, i) => c.fillText(t, x, yy + 38 + i * lh));
-    return 38 + ls.length * lh;
-  };
-  const F = Object.fromEntries(FIELDS.map(([id, g, e]) => [id, [g, e]]));
-  const gap = 40, half = (W - 2*P - gap) / 2;
-  const pair = (a, b, yy, size, color, weight, x0 = P, w = half) => {
-    const h1 = cell(a, ...F[a], x0, yy, w, size, color, weight);
-    const h2 = b ? cell(b, ...F[b], x0 + w + gap, yy, w, size, color, weight) : 0;
-    return Math.max(h1, h2);
-  };
-  // customer + broker
-  y += pair("name", "broker", y, 38, C.ink, 700) + 26; hr(y); y += 28;
-  // rate + weight, highlighted
-  const bh = memo.bh || 150;
-  c.fillStyle = C.peach; rr(c, P - 8, y, W - 2*P + 16, bh, 18); c.fill();
-  c.fillStyle = C.ember; rr(c, P - 8, y, 10, bh, 5); c.fill();
-  memo.bh = pair("rate", "weight", y + 26, 44, C.emberD, 800, P + 26, half - 26) + 52;
-  y += bh + 30;
-  // remaining details, two per row
-  [["item", "qual"], ["pay", "del"], ["ddate", "delc"]].forEach(([a, b], i) => {
-    y += pair(a, b, y, 31) + 24; hr(y); y += 26;
+  const vx = P + (W - 2*P) * 0.42, vw = W - P - vx;
+  FIELDS.forEach(([id, g, e]) => {
+    const v = val(id), top = y + 14;
+    f(600, 30); c.fillStyle = "#1b1814"; c.fillText(g, P, top);
+    f(400, 23); c.fillStyle = "#7a6e60"; c.fillText(e, P, top + 40);
+    f(400, 30); c.fillStyle = v ? "#1b1814" : "#b3a898";
+    const ls = v ? wrap(c, v, vw) : ["—"];
+    ls.forEach((l, i) => c.fillText(l, vx, top + i * 42));
+    const h = Math.max(70, ls.length * 42) + 26;
+    y += h;
+    c.save(); c.strokeStyle = "#d6cab8"; c.lineWidth = 2; c.setLineDash([3, 6]);
+    c.beginPath(); c.moveTo(P, y); c.lineTo(W - P, y); c.stroke(); c.restore();
   });
 
-  // ---- note
-  y += 8;
-  c.fillStyle = C.green; rr(c, P, y + 2, 8, 34, 4); c.fill();
-  f(700, 30); c.fillStyle = C.green; c.fillText("નોંધ / Note", P + 22, y); y += 54;
+  y += 26; f(700, 30); c.fillStyle = "#1b1814"; c.fillText("નોંધ / Note", P, y); y += 50;
   const NW = 62;
   DEFAULT_NOTE.split("\n").forEach(raw => {
-    if(!raw.trim()){ y += 20; return; }
+    if(!raw.trim()){ y += 18; return; }
     let l = raw; const hl = l.startsWith("!"); if(hl) l = l.slice(1);
     const m = l.match(/^(\(\d+\))\s*(.*)$/); const num = m ? m[1] : "", body = m ? m[2] : l;
-    f(hl ? 600 : 400, 27);
-    const ls = wrap(c, body, W - 2*P - NW - (hl ? 12 : 0)), pad = hl ? 12 : 0;
-    if(hl){ c.fillStyle = "#fff4c7"; rr(c, P - 12, y, W - 2*P + 24, ls.length * 41 + pad*2, 10); c.fill(); }
-    const col = hl ? "#a11d2b" : C.ink;
-    f(700, 27); c.fillStyle = hl ? col : C.green2; c.fillText(num, P, y + pad);
-    f(hl ? 600 : 400, 27); c.fillStyle = col;
-    ls.forEach((t, i) => c.fillText(t, P + NW, y + pad + i * 41));
-    y += ls.length * 41 + pad*2 + (hl ? 14 : 8);
+    f(hl ? 600 : 400, 28);
+    const ls = wrap(c, body, W - 2*P - NW - (hl ? 12 : 0));
+    const pad = hl ? 10 : 0;
+    if(hl){ c.fillStyle = "#fff4c7"; rr(c, P - 12, y, W - 2*P + 24, ls.length * 42 + pad*2, 8); c.fill(); }
+    const col = hl ? "#a11d2b" : "#1b1814";
+    f(700, 28); c.fillStyle = col; c.fillText(num, P, y + pad);
+    f(hl ? 600 : 400, 28); c.fillStyle = col;
+    ls.forEach((t, i) => c.fillText(t, P + NW, y + pad + i * 42));
+    y += ls.length * 42 + pad*2 + (hl ? 14 : 8);
   });
 
-  // ---- confirm band, edge to edge
-  y += 34; const top = y, cx = W / 2, bw = W - 2*P;
-  if(memo.ctaH){ c.fillStyle = C.ember; c.fillRect(0, top, W, memo.ctaH); }
-  y += 40;
-  f(700, 36); const sp = c.measureText(" ").width;
-  const okW = (() => { f(800, 34, FD); const w = c.measureText("OK").width + 26; f(700, 36); return w; })();
+  // orange confirm box
+  y += 22; const bx = P, bw = W - 2*P, top = y, cx = W / 2;
+  if(memo.ctaH){ c.fillStyle = "#e8590c"; rr(c, bx, top, bw, memo.ctaH, 16); c.fill(); }
+  y += 30;
+  // first line with a white "OK" tag inside it
+  f(700, 34); const sp = c.measureText(" ").width;
+  const okW = (() => { f(800, 32, FD); const w = c.measureText("OK").width + 22; f(700, 34); return w; })();
   const toks = CTA.okG.split(" ").map(t => ({ t, w: t === "OK" ? okW : c.measureText(t).width }));
   const rows = []; let row = [], rw = 0;
-  toks.forEach(k => { const add = (row.length ? sp : 0) + k.w; if(rw + add > bw - 40 && row.length){ rows.push([row, rw]); row = [k]; rw = k.w; } else { row.push(k); rw += add; } });
+  toks.forEach(k => { const add = (row.length ? sp : 0) + k.w; if(rw + add > bw - 60 && row.length){ rows.push([row, rw]); row = [k]; rw = k.w; } else { row.push(k); rw += add; } });
   rows.push([row, rw]);
   rows.forEach(([r, w]) => {
     let x = cx - w / 2;
     r.forEach((k, i) => {
       if(i) x += sp;
       if(k.t === "OK"){
-        c.fillStyle = "#fff"; rr(c, x, y + 1, k.w, 48, 9); c.fill();
-        f(800, 34, FD); c.fillStyle = C.ember; c.textAlign = "center"; c.fillText("OK", x + k.w / 2, y + 7); c.textAlign = "left"; f(700, 36);
+        c.fillStyle = "#fff"; rr(c, x, y + 2, k.w, 44, 8); c.fill();
+        f(800, 32, FD); c.fillStyle = "#e8590c"; c.textAlign = "center"; c.fillText("OK", x + k.w / 2, y + 7); c.textAlign = "left"; f(700, 34);
       } else { c.fillStyle = "#fff"; c.fillText(k.t, x, y); }
       x += k.w;
     });
-    y += 56;
+    y += 52;
   });
-  y += 4; f(400, 28); c.fillStyle = "#ffe8d9"; c.textAlign = "center";
-  wrap(c, CTA.chG, bw - 40).forEach(t => { c.fillText(t, cx, y); y += 40; });
-  y += 18; f(700, 31); const bt = CTA.btn + "  →", btw = c.measureText(bt).width + 76, bth = 66;
-  c.fillStyle = "rgba(0,0,0,.18)"; rr(c, cx - btw / 2, y + 5, btw, bth, 33); c.fill();
-  c.fillStyle = "#fff"; rr(c, cx - btw / 2, y, btw, bth, 33); c.fill();
-  c.fillStyle = C.emberD; c.fillText(bt, cx, y + 14);
+  y += 6; f(400, 28); c.fillStyle = "#fff"; c.textAlign = "center";
+  wrap(c, CTA.chG, bw - 60).forEach(t => { c.fillText(t, cx, y); y += 40; });
+  // white button
+  y += 16; f(700, 30); const bt = CTA.btn + "  →", btw = c.measureText(bt).width + 70, bth = 62;
+  c.fillStyle = "#fff"; rr(c, cx - btw / 2, y, btw, bth, 31); c.fill();
+  c.fillStyle = "#c94c08"; c.fillText(bt, cx, y + 13);
   links.push({ x: cx - btw / 2, y, w: btw, h: bth, url: LINKS.ok() });
-  y += bth + 26;
+  y += bth + 22;
+  // phone line, underlined
   f(700, 30); c.fillStyle = "#fff"; c.fillText(CTA.ph, cx, y);
   const pw = c.measureText(CTA.ph).width; c.fillRect(cx - pw / 2, y + 40, pw, 2);
   links.push({ x: cx - pw / 2 - 10, y: y - 8, w: pw + 20, h: 58, url: LINKS.chat() });
   c.textAlign = "left";
-  y += 50 + 36;
+  y += 48 + 26;
   memo.ctaH = y - top;
-  c.fillStyle = C.green; c.fillRect(0, y, W, 16); y += 16;
+  y += 40;
   memo.H = Math.ceil(y);
   return links;
 }
